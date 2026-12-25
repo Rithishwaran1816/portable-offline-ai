@@ -1,0 +1,46 @@
+
+# AI Models
+*.gguf
+*.safetensors
+*.bin
+
+# Personal Data
+chats/*
+!chats/.gitkeep
+
+materials/*
+!materials/.gitkeep
+
+# Runtime Binaries
+*.exe
+*.dll
+*.so
+*.so.*
+runtime/
+
+# Logs and Temporary Files
+*.log
+*.tmp
+*.cache
+
+# Environment and Secrets
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Operating System
+.DS_Store
+Thumbs.db
+
+# Windows USB system folders
+System Volume Information/
+$RECYCLE.BIN/
+
+# Git internal directory
+.git/
