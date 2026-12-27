@@ -11,23 +11,27 @@ USB / project directory
         |
         +--> start.bat (Windows) or start.sh (Linux)
                     |
-                    +--> validate platform runtime exists
+                    +--> validate platform runtime and model
                     |
-                    +--> validate expected GGUF model exists
+                    +--> check whether 127.0.0.1:8080 is occupied
                     |
                     +--> launch llama-server
+                    |
+                    +--> poll GET /health (up to 120 seconds)
                               |
-                              +--> bind to 127.0.0.1:8080
+                              +--> HTTP 200: model is ready
                                         |
-                                        +--> browser connects locally
+                                        +--> open browser at 127.0.0.1:8080
 ```
+
+If the port is already occupied, the launcher exits with an actionable message. If the server exits or does not become ready before the timeout, the launcher reports an error instead of opening the browser prematurely.
 
 ## Components
 
 | Component | Responsibility | Current implementation |
 |---|---|---|
-| `start.bat` | Start Windows inference server | Windows batch launcher |
-| `start.sh` | Start Linux inference server | Bash launcher |
+| `start.bat` | Start Windows inference server | Batch launcher with port and readiness checks |
+| `start.sh` | Start Linux inference server | Bash launcher with port and readiness checks |
 | `runtime/win/` | Hold Windows server and DLL dependencies | Downloaded separately; not committed |
 | `runtime/linux/` | Hold Linux server executable | Downloaded separately; not committed |
 | `models/` | Hold GGUF model weights | Downloaded separately; not committed |
@@ -42,8 +46,21 @@ Both launchers currently use:
 - Port: `8080`
 - Context size: `4096`
 - Model: `Llama-3.2-3B-Instruct-Q4_K_M.gguf`
+- Readiness endpoint: `GET /health`
+- Startup timeout: 120 seconds
 
 The Linux launcher additionally supplies CORS-related arguments. Keep configuration changes consistent with the actual options supported by the llama.cpp build being used.
+
+The llama.cpp server documents `GET /health` as returning HTTP 503 while the model is loading and HTTP 200 with a ready status after the model is loaded. See the [server API documentation](https://github.com/ggml-org/llama.cpp/blob/master/tools/server/README.md#api-endpoints).
+
+## Components and process lifecycle
+
+- The launchers validate expected runtime and model paths before starting.
+- Both check whether the configured loopback port is already accepting connections.
+- Both poll the health endpoint for up to 120 seconds.
+- The browser is opened only after a successful health response.
+- The Linux launcher tracks the child process and stops it when the launcher exits.
+- The Windows launcher keeps the launcher console open while the server runs.
 
 ## Important boundaries
 
