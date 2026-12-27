@@ -1,46 +1,44 @@
-
-# AI Models
+# Model weights and large binary model formats
 *.gguf
 *.safetensors
 *.bin
 
-# Personal Data
+# Personal chat data and user materials
 chats/*
 !chats/.gitkeep
-
 materials/*
 !materials/.gitkeep
 
-# Runtime Binaries
+# Runtime folders: keep their structure, ignore downloaded binaries
+runtime/win/*
+!runtime/win/.gitkeep
+runtime/linux/*
+!runtime/linux/.gitkeep
+
+# Runtime binaries
 *.exe
 *.dll
 *.so
 *.so.*
-runtime/
 
-# Logs and Temporary Files
+# Logs and temporary files
 *.log
 *.tmp
 *.cache
 
-# Environment and Secrets
+# Environment files and secrets
 .env
 .env.*
 !.env.example
 
 # Python
 __pycache__/
-*.pyc
+*.py[cod]
 .venv/
 venv/
 
-# Operating System
+# Operating system files
 .DS_Store
 Thumbs.db
-
-# Windows USB system folders
 System Volume Information/
 $RECYCLE.BIN/
-
-# Git internal directory
-.git/

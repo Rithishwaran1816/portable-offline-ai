@@ -1,186 +1,199 @@
+<div align="center">
 
 # Portable Offline AI
 
-A portable, privacy-focused offline AI assistant powered by local Large Language Models (LLMs), designed to run directly from a USB drive on Windows and Linux.
+**Your AI workspace. Your USB drive. Your machine.**
 
-Run your own AI locally without depending on cloud AI services or sending prompts to external AI APIs.
+A local-first LLM launcher designed to keep the model, runtime, and project workspace together on removable storage.
 
-## Features
+[![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20Linux-55D6E8?style=flat-square)](#compatibility)
+[![Inference](https://img.shields.io/badge/inference-local-A78BFA?style=flat-square)](#how-it-works)
+[![Network](https://img.shields.io/badge/server-127.0.0.1-55D6E8?style=flat-square)](#privacy-and-security)
 
-- **Offline AI:** Run a local LLM without an internet connection after setup.
-- **USB portability:** Keep the model, runtime and project files together.
-- **Windows support:** Launch using a Windows batch file.
-- **Linux support:** Launch using a Bash script.
-- **Local access:** AI server listens on `127.0.0.1`.
-- **Privacy-focused:** Prompts are processed locally by the model.
-- **CPU compatibility:** Uses a CPU-based llama.cpp runtime.
+</div>
 
-## Project Structure
+---
+
+## Why this project?
+
+Portable Offline AI explores a simple idea: carry a local language model and its runtime on a USB drive, then launch it on a compatible Windows or Linux computer without relying on a hosted AI API for inference.
+
+The repository contains lightweight launch scripts. Large model files and platform-specific runtime binaries are downloaded separately and are intentionally not stored in Git.
+
+## Current capabilities
+
+- **Local inference:** Uses a GGUF model with the `llama.cpp` server.
+- **USB-oriented layout:** Keeps runtime, model, chats, and materials directories under one project root.
+- **Windows launcher:** `start.bat` starts the Windows server binary.
+- **Linux launcher:** `start.sh` starts the Linux server binary.
+- **Loopback binding:** The launchers bind the inference server to `127.0.0.1`.
+- **No cloud inference API:** Once the model and runtime are available locally, inference does not require an external AI API.
+
+> **Scope note:** This version is a local server launcher, not a custom chat application. It does not yet implement encrypted portable chat history, automatic model downloads, or guaranteed zero-trace operation on a host computer.
+
+## How it works
+
+1. Store the project directory on a USB drive.
+2. Add a compatible `llama-server` binary and its required dependencies to the platform runtime folder.
+3. Place the selected GGUF model in `models/` using the expected filename.
+4. Run the launcher for the current operating system.
+5. Open the local web interface at `http://127.0.0.1:8080`.
+
+See [the architecture guide](docs/ARCHITECTURE.md) for the component flow and current limitations.
+
+## Repository layout
 
 ```text
 portable-offline-ai/
-│
-├── README.md
-├── .gitignore
+├── .github/
+├── docs/
+│   ├── ARCHITECTURE.md
+│   ├── SECURITY.md
+│   └── ROADMAP.md
+├── runtime/
+│   ├── win/                 # llama-server.exe and required DLLs (not committed)
+│   └── linux/               # llama-server binary (not committed)
+├── models/                  # GGUF model files (not committed)
+├── chats/                   # reserved for future portable chat storage
+├── materials/               # user-managed documents and reference files
 ├── start.bat
 ├── start.sh
-│
-├── runtime/
-│   ├── win/
-│   │   ├── llama-server.exe
-│   │   └── Required DLL files
-│   │
-│   └── linux/
-│       └── llama-server
-│
-├── models/
-│   └── Llama-3.2-3B-Instruct-Q4_K_M.gguf
-│
-├── chats/
-│
-└── materials/
+├── .gitignore
+└── README.md
 ```
 
-**Note:** Runtime binaries, AI models and personal data are intentionally excluded from this Git repository because of their size and platform-specific requirements.
+The `.gitkeep` files preserve the empty directories in Git. Runtime binaries, model weights, personal chat data, and user materials are excluded.
 
 ## Requirements
 
-- USB drive with sufficient free storage.
-- Windows 10/11 or a compatible 64-bit Linux distribution.
-- A compatible `llama.cpp` server binary.
-- A GGUF-compatible language model.
-- Sufficient RAM for the selected model.
+- A USB drive with enough free space for the model and runtime.
+- Windows 10/11 x64 or a compatible 64-bit Linux distribution.
+- A compatible CPU build of [llama.cpp](https://github.com/ggml-org/llama.cpp).
+- A GGUF model supported by the selected llama.cpp build.
+- Enough available RAM for the model and context size.
 
-The example configuration uses Llama 3.2 3B Instruct in Q4_K_M GGUF format.
+The launchers currently expect this model filename:
+
+```text
+models/Llama-3.2-3B-Instruct-Q4_K_M.gguf
+```
+
+You may use another model, but update the `MODEL` path in `start.sh` and the corresponding model path in `start.bat`. Always review a model's license and usage terms before downloading it.
 
 ## Setup
 
-### 1. Clone the Repository
+### 1. Get the project
+
+Clone the repository, or download the source and copy it to your USB drive:
 
 ```bash
 git clone https://github.com/Rithishwaran1816/portable-offline-ai.git
 cd portable-offline-ai
 ```
 
-### 2. Download the AI Model
+### 2. Add the model
 
-Obtain a compatible GGUF model separately and place it inside the `models/` directory.
-
-The example launcher expects:
+Download a compatible GGUF model and place it at:
 
 ```text
 models/Llama-3.2-3B-Instruct-Q4_K_M.gguf
 ```
 
-Use models you are legally permitted to download and run. Review the model's license before use.
+Model weights are not included in this repository.
 
-### 3. Set Up the Windows Runtime
+### 3. Add the Windows runtime
 
-Download a compatible Windows x64 CPU build of [llama.cpp](https://github.com/ggml-org/llama.cpp).
-
-Extract `llama-server.exe` and its required DLL dependencies into:
+Download a compatible Windows x64 CPU release/build of llama.cpp. Place `llama-server.exe` and all required DLL dependencies inside:
 
 ```text
 runtime/win/
 ```
 
-Ensure that the following file exists:
+The expected executable path is `runtime/win/llama-server.exe`.
+
+### 4. Add the Linux runtime
+
+Download or build a compatible Linux x86_64 CPU version of llama.cpp. Place the executable at:
 
 ```text
-runtime/win/llama-server.exe
+runtime/linux/llama-server
 ```
 
-### 4. Set Up the Linux Runtime
-
-Download or build a compatible Linux x86_64 CPU version of [llama.cpp](https://github.com/ggml-org/llama.cpp).
-
-Place the `llama-server` executable inside:
-
-```text
-runtime/linux/
-```
-
-On Linux, make sure the binary has execute permission:
+Then make it executable:
 
 ```bash
 chmod +x runtime/linux/llama-server
 ```
 
-The Linux runtime must be compatible with the target distribution and its system libraries.
+The binary must be compatible with the target distribution and its system libraries. A binary built for one Linux distribution may not run on another without compatible dependencies.
 
-## Running the AI
+## Run
 
 ### Windows
 
-Double-click:
+Double-click `start.bat`, or run it from Command Prompt:
 
-```text
+```bat
 start.bat
 ```
 
-The launcher checks for the runtime and model, starts the local server and opens the browser.
-
 ### Linux
 
-Open a terminal in the project directory and run:
+From the project directory:
 
 ```bash
 bash start.sh
 ```
 
-The launcher checks the runtime and model before starting the server.
+The launcher checks that the expected runtime and model files exist before starting the server.
 
-### Access the Local AI Interface
+### Open the local interface
 
-Once the server is running, open:
+Visit:
 
 ```text
 http://127.0.0.1:8080
 ```
 
-Keep the terminal running while using the AI.
-
-Stop the server using `Ctrl + C`.
-
-## Offline Usage
-
-After the model and required runtime files have been downloaded and configured, the local inference server can operate without an internet connection.
-
-No cloud AI API is required for local inference.
-
-## Privacy and Security
-
-- The server binds to `127.0.0.1`, restricting access to the local machine by default.
-- Prompts are processed by the local model.
-- Model files and personal chat data are not committed to this repository.
-- The project does not guarantee zero host traces. Operating systems may retain normal application, filesystem or USB activity records.
-- Avoid exposing the local server to public networks without additional security configuration.
+Keep the launcher terminal open while using the model. Stop the server with `Ctrl+C`.
 
 ## Compatibility
 
-| Platform | Status |
+| Platform | Repository status |
 |---|---|
-| Arch Linux x86_64 | Tested |
-| Windows 10/11 x64 | Launcher provided; runtime should be verified on your system |
-| Ubuntu / Fedora | Not yet verified |
+| Windows 10/11 x64 | Windows launcher included; verify the runtime on the target machine |
+| Arch Linux x86_64 | Linux launcher included; runtime compatibility depends on the binary installed |
+| Ubuntu / Fedora | Not yet verified as a supported runtime target |
 
-The Linux binary was built and tested on Arch Linux. Other distributions may require different system libraries or a compatible runtime build.
+A launcher script being present does not by itself prove that a particular runtime binary works on every distribution. Please report tested OS versions and runtime builds when contributing compatibility results.
+
+## Privacy and security
+
+This project is designed for local inference, but local execution is not the same as complete anonymity or zero traces.
+
+- The provided launchers bind the server to `127.0.0.1`, not a public network interface.
+- Prompts sent to this local server are processed by the local model; no hosted inference API is configured by these launchers.
+- The operating system, browser, USB subsystem, antivirus, or other host software may still create normal records.
+- The `chats/` directory is currently only a reserved project folder. This version does **not** configure portable chat-history persistence there.
+- Browser-based chat data may be stored by the browser on the host computer, depending on the interface and browser behavior.
+- Do not expose the server to a LAN or the public internet without designing and testing additional access controls.
+
+Read [SECURITY.md](docs/SECURITY.md) before using the project with sensitive information.
 
 ## Troubleshooting
 
-### Runtime Not Found
+### Runtime not found
 
-Check that the platform-specific `llama-server` binary is inside the correct `runtime/` directory.
+Check that the platform-specific executable exists:
 
-### Model Not Found
+- Windows: `runtime/win/llama-server.exe`
+- Linux: `runtime/linux/llama-server`
 
-Verify that the GGUF file is inside `models/` and that its filename matches the launcher configuration.
+### Model not found
 
-### Port Already in Use
+Check the exact filename and location under `models/`. The launchers currently use the Llama 3.2 3B Q4_K_M example filename.
 
-Another application may already be using port `8080`. Stop that application before starting the AI server.
-
-### Linux Permission Error
+### Linux permission denied
 
 Run:
 
@@ -188,26 +201,40 @@ Run:
 chmod +x runtime/linux/llama-server
 ```
 
-### Linux Library Errors
+### Port 8080 is already in use
 
-The runtime may require system libraries that are missing or incompatible with your distribution.
+Stop the other process using port 8080, or change the port consistently in the launcher and the URL you open.
+
+### Missing shared libraries on Linux
+
+The runtime may depend on system libraries not installed on the target distribution. Use a compatible build of llama.cpp or install the required dependencies from trusted distribution repositories.
+
+### The browser opens before the server is ready
+
+Wait for the server startup message in the terminal, then refresh `http://127.0.0.1:8080`.
 
 ## Technology
 
 - [llama.cpp](https://github.com/ggml-org/llama.cpp)
 - GGUF model format
-- Local CPU inference
 - Windows Batch
-- Linux Bash
+- Bash
+- Local CPU inference
+
+## Roadmap
+
+See [docs/ROADMAP.md](docs/ROADMAP.md) for planned work, including portable chat storage, runtime validation, and safer startup behavior.
 
 ## License
 
-This repository's code and documentation are provided under the license specified in the repository.
-
-The llama.cpp runtime and downloaded AI models are subject to their respective licenses. They are not automatically covered by this repository's license.
+No project-level `LICENSE` file is currently included. Until one is added, do not assume that this repository's code is released under an open-source license. Third-party runtimes and model weights remain subject to their own licenses.
 
 ---
 
-**Developed by [Rithishwaran K](https://github.com/Rithishwaran1816)**
+<div align="center">
 
-GitHub Repository: [Portable Offline AI](https://github.com/Rithishwaran1816/portable-offline-ai)
+Built by **[Rithishwaran K](https://github.com/Rithishwaran1816)**
+
+[GitHub repository](https://github.com/Rithishwaran1816/portable-offline-ai) · [Report an issue](https://github.com/Rithishwaran1816/portable-offline-ai/issues)
+
+</div>
