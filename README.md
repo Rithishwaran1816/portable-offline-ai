@@ -27,6 +27,8 @@ The repository contains lightweight launch scripts. Large model files and platfo
 - **Windows launcher:** `start.bat` starts the Windows server binary.
 - **Linux launcher:** `start.sh` starts the Linux server binary.
 - **Loopback binding:** The launchers bind the inference server to `127.0.0.1`.
+- **Startup readiness:** Waits for the server health endpoint before opening the browser.
+- **Port conflict detection:** Stops with a clear message if port 8080 is already occupied.
 - **No cloud inference API:** Once the model and runtime are available locally, inference does not require an external AI API.
 
 > **Scope note:** This version is a local server launcher, not a custom chat application. It does not yet implement encrypted portable chat history, automatic model downloads, or guaranteed zero-trace operation on a host computer.
@@ -37,7 +39,10 @@ The repository contains lightweight launch scripts. Large model files and platfo
 2. Add a compatible `llama-server` binary and its required dependencies to the platform runtime folder.
 3. Place the selected GGUF model in `models/` using the expected filename.
 4. Run the launcher for the current operating system.
-5. Open the local web interface at `http://127.0.0.1:8080`.
+5. The launcher checks that port 8080 is free, starts the server, and polls `GET /health` until the model is ready.
+6. The browser opens at `http://127.0.0.1:8080`.
+
+The readiness check uses the documented llama.cpp server health endpoint. A successful HTTP 200 response indicates that the model is loaded and the server is ready. See the [llama.cpp server API documentation](https://github.com/ggml-org/llama.cpp/blob/master/tools/server/README.md#api-endpoints).
 
 See [the architecture guide](docs/ARCHITECTURE.md) for the component flow and current limitations.
 
@@ -71,6 +76,7 @@ The `.gitkeep` files preserve the empty directories in Git. Runtime binaries, mo
 - A compatible CPU build of [llama.cpp](https://github.com/ggml-org/llama.cpp).
 - A GGUF model supported by the selected llama.cpp build.
 - Enough available RAM for the model and context size.
+- `curl` available on both platforms for the startup health check. Windows 10/11 generally includes `curl.exe`; Linux users may need to install the `curl` package.
 
 The launchers currently expect this model filename:
 
@@ -145,7 +151,7 @@ From the project directory:
 bash start.sh
 ```
 
-The launcher checks that the expected runtime and model files exist before starting the server.
+The launcher validates the runtime and model, checks whether port 8080 is occupied, starts the server, and waits up to 120 seconds for the health endpoint to report readiness. The browser opens only after the model is ready. Keep the launcher terminal open while using the model, and stop the server with `Ctrl+C`.
 
 ### Open the local interface
 
@@ -154,8 +160,6 @@ Visit:
 ```text
 http://127.0.0.1:8080
 ```
-
-Keep the launcher terminal open while using the model. Stop the server with `Ctrl+C`.
 
 ## Compatibility
 
@@ -203,15 +207,15 @@ chmod +x runtime/linux/llama-server
 
 ### Port 8080 is already in use
 
-Stop the other process using port 8080, or change the port consistently in the launcher and the URL you open.
+The launcher will stop before starting a second server. Stop the other process using port 8080, or change the host/port consistently in the launcher and the URL.
+
+### Server does not become ready
+
+The launchers wait up to 120 seconds for `GET /health` to return HTTP 200. If the timeout is reached, check the server output for an incompatible runtime, missing shared libraries, insufficient memory, or an invalid model file.
 
 ### Missing shared libraries on Linux
 
 The runtime may depend on system libraries not installed on the target distribution. Use a compatible build of llama.cpp or install the required dependencies from trusted distribution repositories.
-
-### The browser opens before the server is ready
-
-Wait for the server startup message in the terminal, then refresh `http://127.0.0.1:8080`.
 
 ## Technology
 
@@ -223,7 +227,7 @@ Wait for the server startup message in the terminal, then refresh `http://127.0.
 
 ## Roadmap
 
-See [docs/ROADMAP.md](docs/ROADMAP.md) for planned work, including portable chat storage, runtime validation, and safer startup behavior.
+See [docs/ROADMAP.md](docs/ROADMAP.md) for planned work, including portable chat storage, runtime validation, and broader compatibility testing.
 
 ## License
 
