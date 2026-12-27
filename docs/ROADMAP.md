@@ -8,21 +8,24 @@ This roadmap distinguishes what exists in the repository from work that is still
 - [x] Linux Bash launcher.
 - [x] Local server binding to `127.0.0.1`.
 - [x] Expected model and runtime existence checks.
+- [x] Port availability check before startup.
+- [x] Health-endpoint readiness polling before opening the browser.
+- [x] Startup timeout and early-exit error handling.
 - [x] Ignore rules for large model and runtime files.
 - [ ] Automated cross-platform integration tests.
 - [ ] Runtime download and checksum verification.
-- [ ] Startup readiness check before opening the browser.
 - [ ] Configurable model path, context size, and port.
 - [ ] Verified compatibility matrix for Windows and Linux distributions.
 
 ## Next engineering milestones
 
-### 1. Reliable startup
+### 1. Reliable startup — implemented, awaiting platform tests
 
-- Check whether port 8080 is already occupied.
-- Wait for the server health endpoint before opening the browser.
-- Print actionable errors when the server exits.
-- Keep Windows and Linux launch behavior consistent.
+- [x] Check whether port 8080 is already occupied.
+- [x] Wait for the server health endpoint before opening the browser.
+- [x] Print actionable errors when the server exits or times out.
+- [x] Keep Windows and Linux startup behavior aligned.
+- [ ] Validate on real Windows and Arch Linux runtime installations.
 
 ### 2. Configuration
 
